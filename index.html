@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de UUID</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+
+        .control-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            color: #555;
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        input[type="range"] {
+            flex: 1;
+            height: 8px;
+            border-radius: 5px;
+            background: #ddd;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            background: #764ba2;
+            transform: scale(1.2);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        input[type="range"]::-moz-range-thumb:hover {
+            background: #764ba2;
+            transform: scale(1.2);
+        }
+
+        .length-display {
+            background: #f0f0f0;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            color: #667eea;
+            min-width: 80px;
+            text-align: center;
+        }
+
+        .uuid-display {
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            word-break: break-all;
+            font-family: 'Courier New', monospace;
+            font-size: 1.1em;
+            color: #333;
+            transition: all 0.3s;
+        }
+
+        .uuid-display.empty {
+            color: #999;
+            font-style: italic;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .uuid-display.copied {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            flex: 1;
+            min-width: 150px;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-generate {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-copy {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-copy:hover {
+            background: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(40, 167, 69, 0.4);
+        }
+
+        .btn-copy:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .info {
+            margin-top: 25px;
+            padding: 15px;
+            background: #e7f3ff;
+            border-left: 4px solid #667eea;
+            border-radius: 8px;
+            color: #555;
+            font-size: 0.9em;
+        }
+
+        .info strong {
+            color: #667eea;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 1.5em;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            button {
+                min-width: 100%;
+            }
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #28a745;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+            opacity: 0;
+            transform: translateX(400px);
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔑 Gerador de UUID</h1>
+        
+        <div class="control-group">
+            <label for="lengthSlider">Quantidade de caracteres: </label>
+            <div class="slider-container">
+                <input type="range" id="lengthSlider" min="4" max="36" value="6">
+                <span class="length-display" id="lengthDisplay">36</span>
+            </div>
+        </div>
+
+        <div class="uuid-display empty" id="uuidDisplay">
+            Clique em "Gerar UUID" para começar
+        </div>
+
+        <div class="button-group">
+            <button class="btn-generate" onclick="generateUUID()">
+                🎲 Gerar UUID
+            </button>
+            <button class="btn-copy" id="copyBtn" onclick="copyUUID()" disabled>
+                📋 Copiar
+            </button>
+        </div>
+
+        <div class="info">
+            <strong>ℹ️ Informação:</strong> Um UUID completo tem 36 caracteres (incluindo hífens). 
+            Você pode ajustar o slider para gerar identificadores mais curtos de 4 até 36 caracteres.
+        </div>
+    </div>
+
+    <div class="notification" id="notification">
+        ✓ UUID copiado para a área de transferência!
+    </div>
+
+    <script>
+        let currentUUID = '';
+
+        // Atualiza o display do comprimento
+        const lengthSlider = document.getElementById('lengthSlider');
+        const lengthDisplay = document.getElementById('lengthDisplay');
+
+        lengthSlider.addEventListener('input', function() {
+            lengthDisplay.textContent = this.value;
+        });
+
+        // Função para gerar UUID v4
+        function generateUUIDv4() {
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                const r = Math.random() * 16 | 0;
+                const v = c === 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        }
+
+        // Função para gerar e exibir UUID
+        function generateUUID() {
+            const fullUUID = generateUUIDv4();
+            const length = parseInt(lengthSlider.value);
+            currentUUID = fullUUID.substring(0, length);
+
+            const display = document.getElementById('uuidDisplay');
+            display.textContent = currentUUID;
+            display.classList.remove('empty', 'copied');
+
+            const copyBtn = document.getElementById('copyBtn');
+            copyBtn.disabled = false;
+        }
+
+        // Função para copiar UUID
+        function copyUUID() {
+            if (!currentUUID) return;
+
+            navigator.clipboard.writeText(currentUUID).then(function() {
+                // Feedback visual no display
+                const display = document.getElementById('uuidDisplay');
+                display.classList.add('copied');
+                setTimeout(() => {
+                    display.classList.remove('copied');
+                }, 1000);
+
+                // Notificação
+                const notification = document.getElementById('notification');
+                notification.classList.add('show');
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 2000);
+            }).catch(function(err) {
+                alert('Erro ao copiar: ' + err);
+            });
+        }
+
+        // Permite gerar UUID com Enter
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                generateUUID();
+            }
+        });
+    </script>
+</body>
+</html>
